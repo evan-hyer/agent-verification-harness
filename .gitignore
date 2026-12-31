@@ -1,0 +1,11 @@
+node_modules/
+.sf/
+.sfdx/
+.env*
+*.log
+.local/
+artifacts/
+playwright-report/
+test-results/
+*.key
+*.pem

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "obligations": [
+    {"claim":"retry-once","from":"local","environment":"memory"},
+    {"claim":"retry-once","from":"merge","environment":"isolated-db"},
+    {"claim":"write-only","from":"merge","environment":"isolated-db"},
+    {"claim":"retry-feedback","from":"release","environment":"signed-ios"}
+  ],
+  "checks": [
+    {"id":"store","claim":"retry-once","from":"local","runner":"node-v1","environment":"memory","cases":["lost-reply","conflicting-total"]},
+    {"id":"api","claim":"retry-once","from":"merge","runner":"integration-v1","environment":"isolated-db","cases":["concurrent-retry"]},
+    {"id":"access","claim":"write-only","from":"merge","runner":"integration-v1","environment":"isolated-db","cases":["deny-read"]},
+    {"id":"device","claim":"retry-feedback","from":"release","runner":"device-v1","environment":"signed-ios","cases":["resume-after-disconnect"]}
+  ]
+}
