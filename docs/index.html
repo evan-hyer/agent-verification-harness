@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Verification Harness · Verify what changed</title>
+<meta name="description" content="Help your coding agent test business outcomes with reviewed examples. Explore a real Salesforce fault and repair, then try the offline demo.">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><svg width="34" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 21l17 9 17-9v5l-17 9-17-9zm0-8 17 9 17-9v5l-17 9-17-9z" fill="currentColor"/><path d="M1 10l17-9 17 9-17 9z" fill="#f45422"/></svg>Agent Verification Harness</a>
+<nav><a href="#experiment">Case studies</a><a href="#install">Install</a><a href="https://github.com/evan-hyer/agent-verification-harness">GitHub ↗</a></nav>
+</div></header>
+<main>
+<section class="wrap hero">
+<div>
+<div class="label"><i></i> Open source &nbsp; / &nbsp; v0.2.0</div>
+<h1>Did the workflow<br><em>actually</em> work?</h1>
+<p>Give your coding agent a way to prove what changed. Turn reviewed examples into tests that check the records behind a successful save.</p>
+<div class="actions"><a class="button" href="#install">Get started <span>↓</span></a><a href="#experiment">Explore the experiment ↓</a></div>
+</div>
+<img src="stack.svg" width="560" height="530" alt="Exploded view of three connected layers, from a claim through a check to the underlying evidence.">
+</section>
+<section class="dark" id="experiment">
+<div class="wrap split">
+<div>
+<div class="label"><i></i> Case study &nbsp; / &nbsp; Salesforce</div>
+<h2>The save succeeded.<br>The date was wrong.</h2>
+<p>Winning an open deal should create one kickoff Task due tomorrow. In a disposable Salesforce org, we deliberately changed the rule to schedule it two days out.</p>
+<p>Lightning still saved the deal. Querying the Task exposed the wrong date. All three paths caught the fault, and restoring the rule brought all 17 checks back to green.</p>
+<a href="https://github.com/evan-hyer/agent-verification-harness/blob/main/END-TO-END.md">Read the full walkthrough ↗</a>
+</div>
+<div class="replay">
+<div class="label">Recorded runs &nbsp; / &nbsp; Select a stage</div>
+<div class="stages" role="group" aria-label="Recorded Salesforce runs">
+<button aria-pressed="false">Baseline</button><button aria-pressed="true">Two-day fault</button><button aria-pressed="false">Repair</button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="summary"><strong id="count">9 failed</strong><span id="date">Due in 2 days</span></div>
+<div id="rows"></div>
+<p id="detail">Expected tomorrow. The saved Task was one day late.</p>
+</div>
+<a href="https://github.com/evan-hyer/agent-verification-harness/blob/main/salesforce/LAB.md">Inspect lab methodology ↗</a>
+</div>
+</div>
+</section>
+<section class="wrap split wish">
+<div>
+<div class="label"><i></i> Case study &nbsp; / &nbsp; Squishy Trading Post</div>
+<h2>Right toy, wrong finish.</h2>
+<p>In this offline collectible trading game, a player can wish for a specific finish. We introduced a bug that cleared the wish when a trade delivered the same species in a different finish.</p>
+<p>All 141 focused tests missed it. Adding a <q>Wish after reload</q> column to the existing Markdown examples exposed exactly one failing case. After we restored the correct logic, all 262 tests passed.</p>
+</div>
+<div class="record">
+<div class="label">Trade result &nbsp; / &nbsp; Wrong finish</div>
+<dl>
+<dt>Species</dt><dd>Match</dd>
+<dt>Finish</dt><dd>Mismatch</dd>
+<dt>Expected after reload</dt><dd>Wish retained</dd>
+<dt>With the bug</dt><dd>Wish cleared</dd>
+<dt>After repair</dt><dd>Wish retained</dd>
+</dl>
+</div>
+</section>
+<section class="wrap split" id="install">
+<div>
+<div class="label"><i></i> Get started &nbsp; / &nbsp; Node 22.14+</div>
+<h2>Try it on a retry.</h2>
+<p>Run this from your project root. The standalone skill has no npm runtime dependencies.</p>
+<div class="command"><code>npx @evan-hyer/agent-verification-harness@0.2.0 install</code><button id="copy">Copy</button></div>
+<a href="https://github.com/evan-hyer/agent-verification-harness/blob/main/AGENT-START.md">Try the walkthrough without installing ↗</a>
+</div>
+<div class="modes">
+<h3>Standalone skill</h3>
+<p>Open a new agent session and ask <q>Use $agent-verification-harness to run the offline demo. How can an accepted retry hide a duplicate write?</q> No Salesforce account needed.</p>
+<h3>Already using Spec Kit?</h3>
+<p>Keep your usual Codex commands. With the matching <code>specify</code> CLI on PATH, the installer adds guidance to seven existing skills in supported 1.1.3 and 1.5.1 projects.</p>
+<a href="https://github.com/evan-hyer/agent-verification-harness/blob/main/SPECKIT.md">Check preset compatibility ↗</a>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span>Agent Verification Harness</span><nav><a href="https://github.com/evan-hyer/agent-verification-harness/blob/main/LICENSE">MIT License</a><a href="https://www.npmjs.com/package/@evan-hyer/agent-verification-harness">npm ↗</a><a href="https://github.com/evan-hyer/agent-verification-harness">GitHub ↗</a></nav></div></footer>
+</body>
+</html>
