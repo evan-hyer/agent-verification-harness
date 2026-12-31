@@ -1,5 +1,7 @@
 # Working on the verification harness
 
+Start with [AGENT-START.md](AGENT-START.md) for first-time setup, applying the approach to another project, or running the Sales Cloud lab. If the user only wants the offline walkthrough, no Salesforce access is needed.
+
 Read DESIGN-REVIEW.md when the requested change affects a business rule. State the claim, a realistic fault that could escape the proposed check, and what independent observation would expose it.
 
 Run npm ci and npm test. Run npm run demo for the synthetic ledger. Do not treat offline results as Salesforce evidence.

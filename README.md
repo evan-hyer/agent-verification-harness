@@ -1,5 +1,11 @@
 # Agent verification harness
 
+**[Give this guide to your coding agent](AGENT-START.md)** or paste the following prompt into its chat.
+
+> Read https://raw.githubusercontent.com/evan-hyer/agent-verification-harness/main/AGENT-START.md and run the offline walkthrough. Explain which bug the harness catches. Then suggest one workflow in my project to verify the same way. Do not edit my project or access Salesforce.
+
+For a specific feature, replace the last two sentences with “Design a verification plan for [feature]. Identify a plausible false positive and the evidence needed to rule it out. Stop before editing.”
+
 Can an agent prove a business workflow worked? This repository runs the same Sales Cloud rule through Apex, REST and a real Lightning browser session. It checks the resulting records, detects missing evidence and reports what failed in JSON.
 
 **The example** — When an open Opportunity moves to Closed Won, its owner gets one “Schedule customer kickoff” Task due tomorrow. Retrying the update or reopening and winning again must keep the original Task.
