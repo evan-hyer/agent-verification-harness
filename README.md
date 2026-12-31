@@ -6,7 +6,13 @@ Carry a small set of reviewed examples from a feature request to the tests that 
 
 The standalone skill needs Node 22.14+ and has no npm runtime dependencies. Version 0.2.0 also includes a [Spec Kit preset](SPECKIT.md). To activate it, install from the project root with the matching trusted `specify` CLI on PATH. Supported projects use Spec Kit 1.1.3 or 1.5.1 with a single Codex integration and PowerShell or Bash scripts.
 
-The [npm package](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness) keeps the same install command. Check the package version when testing an unreleased checkout. To try this checkout directly, run `node /path/to/agent-verification-harness/bin/agent-verification-harness.mjs install` from the target project.
+**For the Spec Kit integration, use 0.2.0 or later.** If the [npm registry](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness) still lists 0.1.0, that version installs only the standalone skill. To use this checkout immediately, run the following from your target project, substituting your clone's location.
+
+```sh
+node /path/to/agent-verification-harness/bin/agent-verification-harness.mjs install
+```
+
+For the published npm version, use the same install command as before.
 
 ```sh
 npx @evan-hyer/agent-verification-harness install

@@ -30,7 +30,7 @@ The agent or developer coordinates this loop. The decision engine compares obser
 
 ## 2. Install the skill or try the demo
 
-Use Node 22.14 or later. From a project directory, install the [published npm skill](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness).
+Use Node 22.14 or later. The standalone walkthrough works with the [published npm skill](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness). For the integrated Spec Kit steps, [install from the checkout](README.md#install-the-skill) if npm still lists 0.1.0. Run the demo from your target project.
 
 ```sh
 npx @evan-hyer/agent-verification-harness install
