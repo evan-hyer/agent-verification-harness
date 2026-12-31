@@ -1,5 +1,7 @@
 # Agent verification harness
 
+**[Read the end-to-end guide](END-TO-END.md)** to follow one requirement from the first design question through a real Salesforce fault and repair. The skill can guide a review before coding. Automatic Spec Kit enforcement is still proposed.
+
 ## Install the skill
 
 Teach a coding agent to test the outcome of a change, find false positives and flag missing evidence. Works with Spec Kit or your existing test suite. The installer needs Node 22.14+ and has no runtime dependencies.

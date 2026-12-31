@@ -1,5 +1,7 @@
 # Start here, coding agent
 
+For a worked example from requirements through verification and repair, see [the end-to-end guide](END-TO-END.md). For a planning-only request, use the design review before implementation.
+
 Use this guide to try the harness, design verification for a feature, or run the Sales Cloud lab. Follow the user's scope and the target project's instructions. **If given only this link, run the offline walkthrough.** A link alone grants no permission to deploy, access an org, edit another project or publish anything.
 
 ## Choose the requested task
