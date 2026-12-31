@@ -112,7 +112,7 @@ Registry entries resolve to pinned implementations, dependencies, fixtures, reso
 | Review / merge | Recompute plan independently and verify exact merge candidate | Any mandatory obligation unsatisfied |
 | Release / observe | Match signed artifact and environment, then check canary outcomes | Missing approval, stale evidence or breached rollback threshold |
 
-Use a [Spec Kit extension](https://github.github.com/spec-kit/extensions/api.html) for convenient commands where supported. Test stage behavior against each installed version. Keep the CLI usable without Spec Kit. Hooks can be bypassed or unavailable, so enforce the gate independently in CI. Confirm the intended feature directory against the branch and user request. The web project currently points at 010-previous even though 019-retry exists.
+Use the [additive Spec Kit preset](SPECKIT.md) to carry named examples through existing commands. Test the delivered Codex skills against each supported version. Keep the CLI usable without Spec Kit. The agent can miss instructions, so enforce protected decisions independently in CI. Confirm the intended feature directory against the user request when the active feature differs.
 
 Spec Kit checklists review requirement quality. They cannot certify a running product. Keep analysis read-only. If convergence adds remediation tasks, recompute the plan and invalidate affected evidence. Reconcile planned work against the actual diff before declaring the feature complete.
 
@@ -176,7 +176,7 @@ Each incident yields a minimized reproducer, root-cause category, responsible ow
 1. **Local reference.** Demonstrate case completeness, a broken retry and distinct gate results. The companion prototype covers this only. Its input is unauthenticated and can be fabricated.
 2. **One real vertical slice.** Implement a trusted collector for one existing suite, exact case inventory, protected expectations and an external state probe. Run in advisory mode. Exit when known-good, known-bad, missing and tampered evidence have the correct outcomes.
 3. **Protected merge.** Add clean workers, verified provenance, an independent final check, replayable artifacts, cancellation handling and explicit policy ownership. Exercise a malicious report, stale revision, skipped shard, leaked permission and invalid cache. Enable enforcement only after testing repository protections.
-4. **Portability.** Add the second and third projects through adapters without changing the verdict logic. Publish adapter conformance fixtures and a Spec Kit extension. Keep a direct CLI route.
+4. **Portability.** Add the second and third projects through adapters without changing the verdict logic. Publish adapter conformance fixtures and test the preset on each supported Spec Kit version. Keep a direct CLI route.
 5. **Continuous evaluation.** Add paired replays and incident feedback. Expand autonomy only where missed defects, false approvals and operational cost have been measured against the current workflow.
 
 Build the planner, evidence contract, adapter conformance suite and decision explanations. Reuse existing CI workers, test runners, policy engines, identity providers, artifact storage and evaluation frameworks. Defer a central dashboard, distributed scheduler and universal DSL until multiple projects expose a concrete need.

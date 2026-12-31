@@ -6,7 +6,7 @@ We deployed that exact fault in a disposable Salesforce org. The save succeeded.
 
 **What works today.** An agent using the [skill](skills/agent-verification-harness/SKILL.md) can review requirements before coding. The CLI can check an explicit contract for unmapped obligations and missing results. The [Sales Cloud example](salesforce/LAB.md) runs real tests.
 
-**What is still proposed.** Installing the skill does not hook into Spec Kit, scan every requirement automatically or prevent implementation from starting. A requirement omitted from both the contract and the tests can escape. A protected requirements inventory and an independent CI decision are part of the [architecture proposal](ARCHITECTURE.md).
+**What changes in 0.2.0.** A [Spec Kit preset](SPECKIT.md) carries reviewed examples through existing Codex commands in supported projects. The agent still needs to run the checks. A requirement omitted from both the contract and the tests can escape. A protected requirements inventory and an independent CI decision remain part of the [architecture proposal](ARCHITECTURE.md).
 
 ## 1. Follow the lifecycle
 
@@ -37,7 +37,7 @@ npx @evan-hyer/agent-verification-harness install
 node .agents/skills/agent-verification-harness/scripts/demo.mjs
 ```
 
-The installer writes to `.agents/skills/agent-verification-harness` by default. Add `--claude` to select `.claude/skills` or `--global` to select your home directory. It refuses to replace a modified skill. The [installer](bin/agent-verification-harness.mjs) copies the instructions, UI metadata, comparison engine, example contract and demo. It does not connect to Salesforce.
+The installer writes to `.agents/skills/agent-verification-harness` by default. Add `--claude` to select `.claude/skills` or `--global` to select your home directory. It refuses to replace a modified skill. The [installer](bin/agent-verification-harness.mjs) copies the instructions, UI metadata, comparison engine, example contract and demo. In a compatible local Codex project it also applies the bundled preset to seven existing Spec Kit skills. It does not connect to Salesforce.
 
 The demo discards a purchase response and retries. Both implementations say the request was accepted. Inspecting entry count reveals the duplicate in the faulty version.
 
@@ -50,7 +50,7 @@ The demo exits zero when all six predictions hold. The correct implementation st
 
 ## 3. Ask the agent to review the requirement first
 
-Open a new agent session and try this prompt before implementation.
+In a new Codex session with the preset installed, start with your usual `$speckit-specify` request. For the standalone skill, try this prompt before implementation.
 
 > Use $agent-verification-harness to review this requirement before writing code. When a seller wins an Opportunity, create a kickoff Task. Identify missing business decisions, propose an independent observation for each outcome and show a broken implementation that would pass a weak test. Stop after the verification plan.
 
@@ -77,7 +77,7 @@ The close-date example shows why this belongs in design. If the fixture closes t
 | Analyze | Missing mappings and inconsistent examples |
 | Implement and converge | Actual results and any newly required work |
 
-Use [the design prompt](DESIGN-REVIEW.md) at planning time. From the full harness checkout, `node preflight.mjs ../my-project specs/001-kickoff design` checks whether the named spec and plan exist. It cannot determine whether the prose is correct. [Spec Kit integration](SPECKIT.md) describes the optional preset, extension and future hooks.
+The [preset](SPECKIT.md) puts the review inside the normal workflow. Ask for automated tests explicitly in the story and carry source paths and named examples into the implementation tasks. The [design prompt](DESIGN-REVIEW.md) remains available for standalone work.
 
 ## 5. Define the verification contract
 
@@ -199,7 +199,7 @@ flowchart LR
     G --> H
 ```
 
-The [package manifest](package.json) declares the executable, file allowlist and discovery keywords. GitHub topics help readers find the repository. npm keywords apply to registry search after publication. The [versioned GitHub archive](https://github.com/evan-hyer/agent-verification-harness/releases/tag/v0.1.0) is also available as a tested fallback.
+The [package manifest](package.json) declares the executable, preset files and discovery keywords. GitHub topics help readers find the repository. npm keywords apply to registry search after publication. The [0.1.0 archive](https://github.com/evan-hyer/agent-verification-harness/releases/tag/v0.1.0) contains the earlier standalone skill. Use version 0.2.0 for the Spec Kit integration.
 
 For maintainers, GitHub release access and npm registry access are separate. [npm login](https://docs.npmjs.com/cli/v11/commands/npm-login/) authorizes the CLI. Verify the publisher with `npm whoami`, then [publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/) the tested archive with public access. Check the registry version and install it in a fresh directory before advertising a short package-name command. Users installing the public archive do not need a publisher account.
 
@@ -207,7 +207,7 @@ For maintainers, GitHub release access and npm registry access are separate. [np
 
 | Capability | Available today | Remaining work |
 | --- | --- | --- |
-| Requirements engineering | Skill instructions, review prompt and worksheet | Automatically trigger a review and reconcile all requirements |
+| Requirements engineering | Skill instructions, Spec Kit preset and design review prompt | Independently reconcile all requirements |
 | Verification | Contract planner, local judge and Salesforce runners | Trusted collection and independent enforcement |
 | Delivery | Published npm skill, starter template and offline CI | Protected merge and release policy |
 | Continuous learning | Repeatable fault experiment | Automated replay corpus and reliability tracking |

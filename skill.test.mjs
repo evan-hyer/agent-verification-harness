@@ -33,6 +33,26 @@ test('Claude installation is explicit and unknown flags have no effect',t=>{
   assert.ok(existsSync(join(cwd,'.claude/skills/agent-verification-harness/SKILL.md')));
   assert.ok(!existsSync(join(cwd,'.agents')));
 });
+test('upgrades only the unchanged 0.1.0 skill and preserves neighboring files',t=>{
+  const {cwd,run} = fixture(t);
+  assert.equal(run('install').status,0);
+  const target = join(cwd,'.agents/skills/agent-verification-harness');
+  const path = join(target,'SKILL.md');
+  const current = readFileSync(path,'utf8');
+  // The published 0.1.0 file ended immediately after its final period.
+  const legacy = current.replace(/## Within an existing Spec Kit step[\s\S]*?(?=## 1\. Find)/,'').trimEnd();
+  writeFileSync(path,legacy);
+  writeFileSync(join(target,'notes.md'),'my notes');
+  const helper = join(target,'scripts/ledger.mjs');
+  const saved = readFileSync(helper);
+  writeFileSync(helper,'local customization');
+  assert.equal(run('install').status,3);
+  assert.equal(readFileSync(path,'utf8'),legacy);
+  writeFileSync(helper,saved);
+  assert.match(run('install').stdout,/Upgraded 0\.1\.0/);
+  assert.equal(readFileSync(path,'utf8'),current);
+  assert.equal(readFileSync(join(target,'notes.md'),'utf8'),'my notes');
+});
 test('refuses a linked destination',t=>{
   const {cwd,run} = fixture(t);
   mkdirSync(join(cwd,'other'));

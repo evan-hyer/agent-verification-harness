@@ -1,54 +1,68 @@
-# Extending Spec Kit without making it the security boundary
+# Acceptance examples inside Spec Kit
 
-**Recommendation.** Keep the verification engine usable by any coding harness. Package Spec Kit support in two optional pieces. A preset helps authors ask better questions. A thin extension translates project context into calls to the same CLI that CI uses. Protect the final decision outside the authoring session.
+Version 0.2.0 adds guidance to seven existing Codex skills. Continue using the normal sequence for your project, including any optional steps you already use. The preset introduces no new commands, hooks, approval form or required report.
 
-## The design intervention
+## What the developer sees
 
-Try [the design review prompt](DESIGN-REVIEW.md) manually before automating it. Use it after the first specification draft, then revisit affected claims after clarification or material design changes. The key question is “What broken implementation could still pass the check I’m about to propose?” If the answer reveals an unobservable outcome, change the planned observation or narrow the claim. A hook cannot determine whether a business rule is right.
+> **Developer** — $speckit-specify When a seller wins an open Opportunity, schedule customer kickoff for tomorrow.
+>
+> **Agent** — I have one clear case. An open deal becomes won and gets one Task. If a seller corrects a lost deal directly to won, should it also get a Task?
+>
+> **Developer** — No. Only a transition from open qualifies.
 
-For cheap changes let the planner infer existing checks and report gaps only. For financial writes, authorization, concurrency, migrations or hard-to-reverse actions, require explicit examples, forbidden effects and an independent observer. A review that merely paraphrases the spec adds no value.
+The story can now include two independent examples. Each starts without a kickoff Task.
 
-## Packaging
+| Case | Before | After | Expected new kickoff Tasks |
+| --- | --- | --- | ---: |
+| Open sale won | Open | Won | 1 |
+| Lost sale corrected | Lost | Won | 0 |
 
-1. **Preset** — Where supported, append a short evidence section to the relevant authoring template using a composable [Spec Kit preset](https://github.github.com/spec-kit/presets/overview.html). Resolve the effective template and review its diff. Preserve all existing sections. If a pinned version cannot compose safely, link the prompt from project instructions. Avoid maintaining copies of generated skills.
-2. **Extension** — Use a versioned extension.yml with the supported schema, tested Spec Kit version range and namespaced commands. Proposed names are speckit.verify.plan, speckit.verify.run and speckit.verify.explain. Confirm generated aliases per integration. Delegate to the CLI with validated arguments. Extension-provided templates replace underlying templates. Use a preset for additive guidance. See the [extension API](https://github.github.com/spec-kit/extensions/api.html) and [development guide](https://github.github.com/spec-kit/extensions/developing.html).
-3. **Hooks** — Start with explicit commands. Add one idempotent dispatcher per useful event once its output has proved useful. Use the same immutable plan to deduplicate work. Keep expensive actions opt-in until cost is measured. Avoid a custom workflow fork initially.
-4. **Independent CI** — Resolve the tested Git revision and protected policy again. Do not consume an agent’s success summary as an authoritative decision. A text marker showing that a hook was requested cannot establish that the command ran.
+The story explicitly requests automated acceptance tests for both names. The normal review also settles who owns the Task and which time zone defines tomorrow. If the project already has a table that answers these questions, reference its path and row names. Keep expected values there. For an existing external table that needs a change, show the proposed difference during specification and apply it only within approved implementation work.
 
-| Proposed event | Action | Guardrail |
-| --- | --- | --- |
-| after_specify or before_plan | Show the design review for unresolved consequential decisions | Deduplicate by requirements digest and avoid asking twice |
-| after_tasks | Compare approved obligations with tasks, checks and environments | Report unmapped claims even if every test is green |
-| after_implement | Run the local gate and show unmet claims | No deploy credentials or release authority |
-| after_converge | Invalidate stale mappings and replan when inputs changed | Do not append the same remediation indefinitely |
+A plan can now distinguish two implementations that look identical in the UI. Both save Closed Won. Checking only that the previous stage was *not won* would schedule an unwanted Task on the correction. Query the committed Tasks for each test Opportunity. Changing the condition to this faulty alternative in an isolated test should fail **Lost sale corrected** for a count of one, leaving **Open sale won** green.
 
-The installed planning skills in both repositories warn and continue on malformed extensions.yml. They skip hooks with a nonempty condition in the command template and defer evaluation to a separate executor. Use an unconditional dispatcher with tested policy logic inside it. Do not rely on ordering across execution surfaces. Keep command hooks distinct from agent lifecycle events. Test explicit command use and CI with every hook disabled.
+The examples above illustrate the workflow. They are not additional live results. In the [Salesforce lab](salesforce/LAB.md) a native Apex test covers a lost-to-won correction within a group. The external REST route currently exercises open-to-lost. It would need a new fixture and explicit expected count to verify a direct correction. Reopening and winning again belongs in a sequence that checks the original Task ID. A table of independent final stages cannot show that identity survived.
 
-## Current repository compatibility
+## What travels between stages
 
-| Checkout | Spec Kit initialization | Explicit feature | Observed structural result |
-| --- | --- | --- | --- |
-| The web project | 1.1.3 | specs/019-retry | Spec and plan present, tasks.md absent. The active pointer selects 010-previous |
-| The mobile project | 1.5.1 | specs/029-mobile | Spec, plan and tasks present. The physical-device task remains separate |
+| Existing step | What changes in its normal output |
+| --- | --- |
+| `$speckit-specify` | Put named examples or references in the story. State which cases require automated tests. Show changed expectations and material unknowns for review. |
+| `$speckit-clarify` | Resolve an uncertain outcome with the smallest useful example. Preserve settled decisions and update only the affected part of the spec. |
+| `$speckit-plan` | Link source and case to the actual entry point, independently observed result, runner, environment and a fault the check would catch. |
+| `$speckit-tasks` | Put the source path and case names in story tasks. Include a regression or baseline, the change, rerun and cleanup. Keep manual or unavailable checks visible. |
+| `$speckit-analyze` | Report missing, conflicting or weakened coverage in the existing read-only analysis. |
+| `$speckit-implement` | Open the source cases even when analysis was skipped. Run authorized project tests. Report observed failures, flaky results, missing environments and cleanup in the completion summary. |
+| `$speckit-converge` | Use the existing append-only rules for distinct unresolved gaps. Leave a converged task file unchanged. |
 
-Project names and paths are illustrative. The observed versions and prerequisite results are real. Neither checkout had an installed extensions.yml during inspection. A full directory matters because The web project contains two 010 features. Never infer the target from the highest number or rely on a synthesized branch name.
+The explicit test request matters. Both supported task generators treat tests as optional unless the specification requests them or the developer asks for TDD. Both implementation skills read plan and tasks as required inputs, so a case mentioned only in the specification can be missed.
 
-Run the included read-only structural probe from this folder. It reads files directly without executing target-repository scripts or changing the active feature. Exit 0 means required documents are present, 2 means missing documents and 3 means invalid input. A pointer mismatch is visible but does not override the explicit target.
+For a new executable table, its test reader must validate the shape and run each named row. Test code should consume the approved values directly. A Markdown table alone is a proposal until the reader actually runs. Reuse existing project suites for real browser interactions, transaction limits, persistence and device checks. A documentation edit should not need a new test matrix.
 
-```powershell
-node preflight.mjs ../web-project specs/019-retry design
-node preflight.mjs ../web-project specs/019-retry implementation
-node preflight.mjs ../mobile-project specs/029-mobile implementation
-```
+## Installation and removal
 
-For a trusted checkout using the native PowerShell prerequisite script, set SPECIFY_FEATURE_DIRECTORY to the full feature path and SPECIFY_FEATURE_NO_PERSIST to 1 in a disposable child process. Use -Json -RequireSpec for the design stage once plan.md exists. Add -RequireTasks -IncludeTasks for implementation. -PathsOnly resolves paths without validating prerequisites. Compare Git identity independently. Verify the feature pointer is unchanged.
+Use the [existing install command](README.md#install-the-skill) at the project root. The standalone skill works without Python or Spec Kit. Preset integration needs a trusted matching `specify` executable on PATH. The installer excludes npm dependency directories from the CLI search. Open a new Codex session after installation.
 
-**Unnumbered requirements.** Both inspected features use prose without FR-### identifiers. Maintain reviewed feature-scoped IDs in a small companion mapping with source anchors and digests. An edited or orphaned paragraph should prompt review, never disappear silently. For example, map the sentence about retrying without duplicates to 019/RETRY-1 and the denied-read rule to 019/AUTH-1. Preserve the original wording in the spec.
+| Project state | Result |
+| --- | --- |
+| Spec Kit 1.1.3 or 1.5.1, Codex only, stock PowerShell or Bash command skills | The matching CLI generates and registers the preset in an isolated project. The installer applies the checked output to the target. |
+| Same preset and generated files | Reinstall verifies them and leaves the existing files intact. |
+| Missing or mismatched CLI, different version, another preset, extension, local command override, linked destination or modified Spec Kit skill | The installer reports why it skipped integration and keeps the standalone skill. Review local changes before retrying. |
+| No Spec Kit project, global install or Claude install | Standalone skill only. |
+| Unmodified 0.1.0 standalone skill | The installer upgrades its instructions in place, preserving other files. A conflicting edit to the standalone skill blocks installation. |
 
-**Windows and Codex.** [Codex integration](https://github.github.com/spec-kit/integrations/codex.html) materializes skills. Re-render them in disposable fixtures when changing packages. Distinguish Git source bytes from runnable checkout bytes because line endings can differ. Never normalize signed evidence silently. [Feature environment overrides](https://github.github.com/spec-kit/env-vars.html) can select external directories, so validate canonical paths against approved roots. The local specify CLI was unavailable on PATH during review. Installation and removal remain untested.
+Inspect the install message for **Spec Kit preset installed**, **already installed** or **skipped**. A successful standalone install can coexist with skipped integration. To remove the integration, review or back up local edits first. Use Spec Kit's existing `specify preset remove agent-verification-harness` from the project root. Removal may normalize core skill headings and YAML and retain an empty registry. Reinstallation recognizes the matching CLI's removal output. Disabling a preset alone can leave its delivered skills in place. Remove the standalone skill separately by deleting only its reviewed directory.
 
-## Compatibility tests before installing
+## How the installer protects local work
 
-Test each supported Spec Kit version with its actual generated integration in a clean fixture. Inspect command discovery, resolved preset text, invocation count and evidence, rather than assuming hook registration means execution. Cover an absent hook, bad YAML, nonempty condition, repeated invocation, conflicting feature pointer, missing tasks, stale plan, disabled extension, interrupted run and uninstallation. Repeat after upgrading Spec Kit. Pin reviewed release artifacts and compare the generated skill and workflow diffs. Keep rollback as simple as disabling the extension and invoking the CLI directly.
+The [manifest](speckit/preset.yml) uses the [preset composition API](https://github.github.com/spec-kit/presets/api.html) to prepend short instructions to existing commands. No command is replaced wholesale. [Codex delivery](https://github.github.com/spec-kit/integrations/codex.html) materializes the resulting commands in `.agents/skills/`. Changes to an output template alone would not update their behavior.
 
-The command names and event wiring above are proposals. No extension or preset was installed. The supplied prototype implements only preflight, plan, judge, a synthetic demo and tests.
+The [installer](bin/speckit.mjs) checks matching project and CLI versions, builds a clean Codex baseline, and uses the official CLI to add the local preset in a temporary directory. It checks for the original instruction body and one stage marker per command, then compares all target skills before changing any. Only the seven generated skill files and `.specify/presets/` registry and preset files are applied. Normal write failures trigger rollback. A process interruption during file updates can still require restoring changes from version control. Existing feature selection, project scripts, constitution, templates and product files are outside the write set.
+
+The [compatibility test](.github/scripts/compat.mjs) exercises packed installations with real CLIs. The [implementation plan](PLAN.md) separates these checks from evaluating whether an agent actually discovers defects.
+
+## Limits
+
+The preset supplies instructions. It does not enforce human review, freeze expectations, run the project's tests at install time or guarantee the agent followed the instructions. A requirement omitted from both examples and checks can escape. Keep consequential expectations and the runner under independent review. Trusted CI must verify the final candidate and required environments separately.
+
+The repository's optional `preflight.mjs` checks document presence for an explicit feature directory. It does not verify behavior or choose a feature for the user. The local [decision engine](ENGINE.md) remains available for projects that already collect structured evidence.

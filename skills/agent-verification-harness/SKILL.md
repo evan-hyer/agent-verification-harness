@@ -7,6 +7,12 @@ description: Verify a coding agent's changes against Spec Kit requirements, chal
 
 For a planning request, produce the claim and check mapping only. For implementation or verification, execute the applicable checks within the user's authorized scope. Use the target repository's existing tools and intended feature directory.
 
+## Within an existing Spec Kit step
+
+Stay in the requested step. Follow the project constitution and the selected feature's scope. For a change in behavior, put named examples or links to authoritative rows in the story. Explicitly request automated acceptance tests for the applicable cases. Show only the changed expectations for review and resolve consequential ambiguity during clarification. Preserve established examples for refactors. Skip extra process for routine prose edits.
+
+During planning, connect each case to its independent observation, realistic fault and environment. Carry the exact source path and case names into tasks with baseline, implementation and rerun work. Keep analysis read-only. During implementation open the linked examples, run the project checks and report missing evidence before marking tasks complete. Convergence may append only new remediation tasks. Use normal stage outputs and existing project tools. Do not require separate verification commands, forms or a second copy of expected values.
+
 ## 1. Find the claim that could escape
 
 Read the relevant feature spec, executable examples and affected consumers. Track each important requirement by ID or stable source anchor. For every high-risk claim, write down the actor, starting state, real entry point, expected result, forbidden effect and independent observation.
