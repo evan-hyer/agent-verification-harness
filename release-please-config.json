@@ -7,7 +7,8 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": false,
       "extra-files": [
-        { "type": "generic", "path": "speckit/preset.yml" }
+        { "type": "generic", "path": "speckit/preset.yml" },
+        { "type": "generic", "path": "speckit/README.md" }
       ]
     }
   }

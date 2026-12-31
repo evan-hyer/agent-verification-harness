@@ -11,8 +11,8 @@
     "sales": "node salesforce/run.mjs"
   },
   "devDependencies": {
-    "playwright": "1.65.2",
-    "@salesforce/core": "9.8.3"
+    "@salesforce/core": "9.8.3",
+    "playwright": "1.65.2"
   },
   "description": "Install an agent skill for Spec Kit acceptance checks, regression tests and evidence-based workflow verification. Includes a local Node.js verifier.",
   "author": "Evan Hyer",
@@ -64,5 +64,6 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
-  }
+  },
+  "license": "MIT"
 }

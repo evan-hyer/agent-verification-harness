@@ -24,9 +24,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run demo
+      - run: python3 .github/scripts/preset-zip.py
       - name: Smoke test the published file set
         run: |
           archive=$(npm pack --silent)
+          tar -xOf "$archive" package/LICENSE | cmp - LICENSE
           dest=$(mktemp -d)
           npm install --prefix "$dest" --ignore-scripts --no-audit --no-fund "$PWD/$archive"
           cd "$dest"

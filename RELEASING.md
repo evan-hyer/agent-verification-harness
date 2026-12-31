@@ -12,6 +12,8 @@ The npm package contains the standalone skill, the Spec Kit preset and the offli
 
 ## Trust and recovery
 
+The release also attaches a standalone MIT-licensed ZIP for [Spec Kit community discovery](https://github.github.com/spec-kit/presets/publishing.html). Before [submitting a preset](https://github.com/github/spec-kit/issues/new?template=preset_submission.yml), test the exact GitHub release URL from the [preset README](speckit/README.md) in a fresh project. Check the delivered commands, composition with another preset and removal. Catalog submission and updates are manual.
+
 - The [workflow](.github/workflows/release-please.yml) uses the built-in GitHub token for release PRs and tags. The repository allows GitHub Actions to create and approve pull requests. The workflow never approves a PR.
 - Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `@evan-hyer/agent-verification-harness` with owner `evan-hyer`, repository `agent-verification-harness`, workflow filename `release-please.yml`, environment `npm` and publish permission. Restrict that GitHub environment to the `main` branch. Only the publish job requests an OIDC token. No npm token secret is required.
 - Use **Run workflow** on main to reconcile pending commits or a merged release PR. This does not force a version or republish an existing tag.

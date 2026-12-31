@@ -47,6 +47,25 @@ jobs:
     with:
       revision: ${{ needs.release.outputs.sha }}
 
+  preset:
+    needs: [release, check-release]
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+      - run: python3 .github/scripts/preset-zip.py
+      - name: Attach the standalone preset to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+        run: gh release upload "$RELEASE_TAG" agent-verification-harness.zip
+
   publish:
     needs: [release, check-release]
     if: needs.release.outputs.created == 'true'
