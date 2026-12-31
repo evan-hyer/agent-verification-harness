@@ -1,0 +1,9 @@
+# Working on the verification harness
+
+Read DESIGN-REVIEW.md when the requested change affects a business rule. State the claim, a realistic fault that could escape the proposed check, and what independent observation would expose it.
+
+Run npm ci and npm test. Run npm run demo for the synthetic ledger. Do not treat offline results as Salesforce evidence.
+
+Only use an explicitly supplied disposable scratch alias for live work. Never select a default org, commit raw CLI JSON, pass a session URL in chat, or run unreviewed pull request code with Salesforce authentication. With explicit authorization to deploy the sample to that scratch org, run `npm run --silent sales -- ALIAS --deploy`. Omit --deploy to exercise an existing installation. Both modes create and delete synthetic data.
+
+Report verdict, check names, any missing evidence and whether this run deployed the candidate. Keep public evidence free of org and record identifiers. If a test fails, preserve its expectation while investigating. A proposed change to a business rule warrants review of the affected examples and controls.

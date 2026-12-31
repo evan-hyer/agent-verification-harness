@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "obligations": [
+    {
+      "claim": "opportunity-kickoff",
+      "from": "local",
+      "environment": "scratch-apex"
+    },
+    {
+      "claim": "opportunity-kickoff",
+      "from": "local",
+      "environment": "scratch-rest"
+    },
+    {
+      "claim": "opportunity-kickoff",
+      "from": "local",
+      "environment": "scratch-lightning"
+    }
+  ],
+  "checks": [
+    {
+      "claim": "opportunity-kickoff",
+      "from": "local",
+      "environment": "scratch-apex",
+      "id": "apex",
+      "runner": "apex-v1",
+      "cases": [
+        "assignsNewOwnerWhenOwnerAndStageChangeTogether",
+        "deduplicatesPerOpportunityAndIgnoresUnrelatedTasks",
+        "handlesTwoHundredWinsInOneBatch",
+        "ignoresInsertAsWonAndNonQualifyingUpdates",
+        "keepsOriginalCompletedTaskOnEditAndRewin"
+      ]
+    },
+    {
+      "claim": "opportunity-kickoff",
+      "from": "local",
+      "environment": "scratch-rest",
+      "id": "rest",
+      "runner": "rest-v1",
+      "cases": [
+        "initial",
+        "won",
+        "repeat",
+        "reopen",
+        "rewin",
+        "duplicate-control",
+        "lost",
+        "parallel",
+        "cleanup"
+      ]
+    },
+    {
+      "claim": "opportunity-kickoff",
+      "from": "local",
+      "environment": "scratch-lightning",
+      "id": "lightning",
+      "runner": "lightning-v1",
+      "cases": [
+        "initial",
+        "won",
+        "cleanup"
+      ]
+    }
+  ]
+}

@@ -1,27 +1,73 @@
-# Verification harness reference kit
+# Agent verification harness
 
-Start with [the architecture](ARCHITECTURE.md), [the design review prompt](DESIGN-REVIEW.md), [Spec Kit integration](SPECKIT.md) and [independent review](REVIEW.md).
+Can an agent prove a business workflow worked? This repository runs the same Sales Cloud rule through Apex, REST and a real Lightning browser session. It checks the resulting records, detects missing evidence and reports what failed in JSON.
 
-## Run locally
+**The example** — When an open Opportunity moves to Closed Won, its owner gets one “Schedule customer kickoff” Task due tomorrow. Retrying the update or reopening and winning again must keep the original Task.
 
-Tested on Windows with Node 26.15.1. No package installation, account, network or org is needed.
+[Live experiment and pressure tests](salesforce/LAB.md) · [Design review prompt](DESIGN-REVIEW.md) · [Spec Kit integration](SPECKIT.md) · [Architecture](ARCHITECTURE.md) · [Independent review](REVIEW.md)
 
-```powershell
+## Try it without Salesforce
+
+Use Node 22.14+ and npm. The small ledger demo works with Node alone. It shows how an accepted retry can hide a duplicate write and why a local pass can still leave release evidence incomplete.
+
+```sh
+git clone https://github.com/evan-hyer/agent-verification-harness.git
 cd agent-verification-harness
-node --test verify.test.mjs
 node demo.mjs
-node verify.mjs plan contract.json ('a' * 64) merge
+npm ci
+npm test
 ```
 
-The demo runs a synthetic in-memory ledger twice, once with correct behavior and once with an intentional duplicate-write defect. It discards the first response and checks durable-in-process state after retry. There is no actual durable database. The correct example passes locally and remains incomplete at merge and release. The faulty example fails at all three gates. The demo exits zero when all six outcomes match these predictions, including the expected failures.
+The demo exits zero when the expected successes **and** intentional failures occur. GitHub Actions runs the offline suite and demo without Salesforce credentials.
 
-## What is implemented
+## Run the live Sales Cloud lab
 
-- contract.json declares the obligation inventory and the example checks that cover it. In production, obtain the approved inventory independently. Someone editing both lists can still omit a requirement.
-- verify.mjs plans cumulative gates and compares results against the exact case inventory. The CLI takes a contract path, 64-character lowercase hexadecimal candidate digest and gate. The judge command takes an additional JSON evidence path. The caller supplies the candidate digest independently of the evidence. The demo binds only the ledger source and fault flag.
-- The evidence object contains version 1, contract digest from plan, candidate digest, gate and results. Every result has check, case, environment, runner and status. See demo.mjs for code. Supported statuses are pass, fail, blocked, skipped, flaky and error. The CLI accepts one final status per case. An upstream collector must preserve attempts and classify flaky outcomes.
-- Judge exits 0 for a complete local comparison, 1 for a behavioral mismatch, 2 for incomplete evidence and 3 for invalid input. Plan exit 0 only means planning succeeded. The JS API accepts a plan produced in the same process. Use readJson on raw evidence before judge to catch duplicate fields.
+Use a current Salesforce CLI, an authenticated Dev Hub with scratch capacity, and the dependencies above. Tested with Node 26.15.1 and Salesforce CLI 2.162.7 on Windows. Use a newly created, disposable English-language scratch org with the supplied definition. If your Dev Hub is already authenticated, skip login and substitute its alias for my-hub.
 
-## Security boundary
+```sh
+sf org login web --alias my-hub
+sf org create scratch --target-dev-hub my-hub --definition-file config/project-scratch-def.json --alias kickoff-lab --duration-days 1 --wait 10
+npx playwright install chromium
+npm run sales -- kickoff-lab --deploy
+```
 
-This is a local comparison tool. Anyone able to write the input can fabricate passing observations. It has no authenticated collector, sandbox, CI integration, real adapter, signing service, network service, actual deployment or release privileges. Even a release-labeled pass is local and unauthenticated. Never use it as a protected status check. The planning and verification commands described in ARCHITECTURE.md beyond this subset are proposed interfaces.
+The last command deploys the sample trigger and runs all three paths. For subsequent checks of the installed version, run `npm run sales -- kickoff-lab`. Both modes write synthetic fixtures and check cleanup. Use a dedicated org even if you already have a scratch org. The sample runs system-mode automation and is meant for this lab only.
+
+| Path | What the lab measures | Expected checks |
+| --- | --- | ---: |
+| Apex | Transaction behavior, owner change, 200 opportunities, resource limits and replays | 5 |
+| REST | Committed records, lost sale, retry, parallel requests, duplicate detection and cleanup | 9 |
+| Lightning | Initial state, browser edit and saved stage with independent record checks, cleanup | 3 |
+
+After inspecting the results, delete only the scratch org you created for the lab.
+
+```sh
+sf org delete scratch --target-org kickoff-lab
+```
+
+## Use it from a coding agent or CI
+
+Run `npm run --silent sales -- kickoff-lab --deploy` from the repository root. Read the process exit code and parse stdout as JSON. Keep raw Salesforce CLI output and browser sessions private. Never give credentials to an untrusted PR checkout.
+
+| Exit | Meaning | Next action |
+| --- | --- | --- |
+| 0 | All required observations passed | Report the scope and remaining limits |
+| 1 | A business assertion failed | Inspect report.findings and diagnostics, then reproduce |
+| 2 | Required evidence is missing or incomplete | Repair the environment or adapter and rerun |
+| 3 | Setup, identity, deployment or input validation failed | Check the explicit alias, CLI and contract |
+
+For a valid run, use `report.verdict`, `evidence.results`, `diagnostics` and `deployedByRun`. Invalid setup returns a top-level verdict and error. [AGENTS.md](AGENTS.md) supplies an agent handoff. [The lab guide](salesforce/LAB.md) shows how to add a workflow and challenge the verifier.
+
+## Use it with Spec Kit
+
+1. At design time ask, “Which broken implementation would still pass this check?” Record observable outcomes and forbidden effects using [the review prompt](DESIGN-REVIEW.md).
+2. Inspect the feature explicitly, for example `node preflight.mjs ../my-project specs/001-kickoff design`. This checks document presence without running the target project. Use draft, design or implementation as the final argument.
+3. Map each claim to required environments and named checks, as in [the Sales Cloud contract](salesforce/contract.json). Run the live command after implementation. Preserve any failed or missing observation in the task summary.
+
+The CLI works independently of Spec Kit. The preset, extension and trusted CI service in the proposal are design work. They are not installed by this repository.
+
+## Trust boundary
+
+The same authenticated scratch user performs the browser action and reads state through a separate API request. Apex tests use isolated test data. This is useful local evidence with no signing or release authority. The candidate digest covers local force-app file paths and bytes. It does not attest to the deployed org. A person who controls the runner or contract could fabricate a pass. Keep the policy, observer and signing identity independent before relying on results for protected merges.
+
+[Local decision engine and JSON format](ENGINE.md) · [Engineering precedents](ARCHITECTURE.md#12-engineering-precedents)

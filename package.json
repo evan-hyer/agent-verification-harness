@@ -1,0 +1,20 @@
+{
+  "name": "agent-verification-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test verify.test.mjs salesforce/checks.test.mjs salesforce/apex.test.mjs",
+    "demo": "node demo.mjs",
+    "sales": "node salesforce/run.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  },
+  "dependencies": {
+    "@salesforce/core": "9.8.3"
+  }
+}
