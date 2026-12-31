@@ -42,13 +42,7 @@ Read the six demo results. The correct ledger passes locally and leaves merge an
 
 ### With Spec Kit
 
-Read [DESIGN-REVIEW.md](DESIGN-REVIEW.md) during specification or planning. If the feature directory is known, replace both example paths before running this optional read-only probe.
-
-```sh
-node preflight.mjs ../my-project specs/001-kickoff design
-```
-
-Use `draft` for the spec, `design` for spec and plan, or `implementation` for spec, plan and tasks. Resolve any feature-pointer mismatch before editing. Document presence alone proves no behavior. Put claim IDs in the spec, observers and environments in the plan, and named checks in tasks. See [SPECKIT.md](SPECKIT.md) for optional integration patterns. No extension installation is required.
+Follow the [existing Spec Kit steps](SPECKIT.md) in the selected feature. Resolve any feature-pointer mismatch before editing. In the story, link named examples or draft the smallest useful cases and explicitly request the applicable automated tests. In planning and tasks, carry their exact source path, observation and environment forward. During implementation, run the project's authorized checks and report remaining evidence in the normal summary. Keep analysis read-only and convergence append-only. The [design prompt](DESIGN-REVIEW.md) gives a standalone alternative.
 
 ### With another coding harness
 

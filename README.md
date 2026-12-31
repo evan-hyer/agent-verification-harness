@@ -1,20 +1,26 @@
 # Agent verification harness
 
-**[Read the end-to-end guide](END-TO-END.md)** to follow one requirement from the first design question through a real Salesforce fault and repair. The skill can guide a review before coding. Automatic Spec Kit enforcement is still proposed.
+Carry a small set of reviewed examples from a feature request to the tests that prove it works. With supported Spec Kit projects, use the same Codex commands you already use. [Follow a Salesforce example](END-TO-END.md) from the first design question through a real fault and repair, or [see the sources behind the design](REFERENCES.md).
 
 ## Install the skill
 
-Teach a coding agent to test the outcome of a change, find false positives and flag missing evidence. Works with Spec Kit or your existing test suite. The installer needs Node 22.14+ and has no runtime dependencies.
+The standalone skill needs Node 22.14+ and has no npm runtime dependencies. Version 0.2.0 also includes a [Spec Kit preset](SPECKIT.md). To activate it, install from the project root with the matching trusted `specify` CLI on PATH. Supported projects use Spec Kit 1.1.3 or 1.5.1 with a single Codex integration and PowerShell or Bash scripts.
 
-Install the [npm package](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness) from the project where you want the skill.
+**For the Spec Kit integration, use 0.2.0 or later.** If the [npm registry](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness) still lists 0.1.0, that version installs only the standalone skill. To use this checkout immediately, run the following from your target project, substituting your clone's location.
+
+```sh
+node /path/to/agent-verification-harness/bin/agent-verification-harness.mjs install
+```
+
+For the published npm version, use the same install command as before.
 
 ```sh
 npx @evan-hyer/agent-verification-harness install
 ```
 
-The default destination is `.agents/skills/agent-verification-harness`. Add `--claude` for `.claude/skills` or `--global` for your home directory. The installer refuses to replace a modified skill. To uninstall, remove only that skill's directory after reviewing any local edits.
+The default destination is `.agents/skills/agent-verification-harness`. An unmodified 0.1.0 install can upgrade in place. The installer refuses to overwrite edited skill files. A project with a missing CLI, customized Spec Kit commands or an unsupported configuration keeps the standalone skill and gets a reason for the skipped preset. `--claude` and `--global` select standalone installs only. See [compatibility and removal](SPECKIT.md#installation-and-removal).
 
-Open a new agent session and try this prompt.
+Open a new session. If the installer reported a preset installation, [use your normal Spec Kit workflow](#use-it-with-spec-kit). To try the standalone skill, ask your agent the following.
 
 > Use $agent-verification-harness to review my checkout retry workflow. What could still be broken if the API returns success? Show the smallest test that would catch it, run the authorized checks and tell me what remains unverified.
 
@@ -88,11 +94,11 @@ For a valid run, use `report.verdict`, `evidence.results`, `diagnostics` and `de
 
 ## Use it with Spec Kit
 
-1. At design time ask, “Which broken implementation would still pass this check?” Record observable outcomes and forbidden effects using [the review prompt](DESIGN-REVIEW.md).
-2. Inspect the feature explicitly, for example `node preflight.mjs ../my-project specs/001-kickoff design`. This checks document presence without running the target project. Use draft, design or implementation as the final argument.
-3. Map each claim to required environments and named checks, as in [the Sales Cloud contract](salesforce/contract.json). Run the live command after implementation. Preserve any failed or missing observation in the task summary.
+Try `$speckit-specify Create a kickoff Task when an open Opportunity is won.` Review the examples in the story. Should correcting a previously lost deal also create a Task? The answer changes the required test even though both deals finish in Closed Won.
 
-The CLI works independently of Spec Kit. The preset, extension and trusted CI service in the proposal are design work. They are not installed by this repository.
+The preset carries case names and source paths through planning, task generation and implementation. The agent uses existing project checks and reports any missing evidence in its normal response. There is no additional verification command or approval form. [See the stage-by-stage walkthrough](SPECKIT.md) and [implementation plan](PLAN.md).
+
+This integration guides an agent. It does not execute tests at install time, enforce coverage, protect files against future edits or grant release authority.
 
 ## Trust boundary
 

@@ -4,6 +4,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { installPreset, replaceFile } from './speckit.mjs';
 
 const name = 'agent-verification-harness';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -14,7 +16,8 @@ agent-verification-harness judge CONTRACT SHA256 local|merge|release EVIDENCE
 
 Install defaults to .agents/skills in the current directory.
 --claude selects .claude/skills. --global selects your home directory.
-No existing skill is overwritten. Demo runs locally without credentials.`;
+An unmodified 0.1.0 skill can be upgraded. Local Codex installs also try
+the bundled preset in supported Spec Kit projects. Demo runs locally without credentials.`;
 
 function install(flags) {
   if (flags.some(s=>!['--global','--claude'].includes(s)) || new Set(flags).size !== flags.length)
@@ -36,22 +39,32 @@ function install(flags) {
   if (current) {
     const unchanged = current.isDirectory() && ['agents','scripts'].every(d=>
       lstatSync(join(target,d),{throwIfNoEntry:false})?.isDirectory()) &&
-      files.every(([dest,src])=>lstatSync(join(target,dest),{throwIfNoEntry:false})?.isFile() &&
+      files.slice(1).every(([dest,src])=>lstatSync(join(target,dest),{throwIfNoEntry:false})?.isFile() &&
         readFileSync(join(target,dest)).equals(readFileSync(join(root,src))));
-    if (!unchanged) throw Error('An existing skill differs. Review or move it before reinstalling. No files overwritten.');
-    console.log('Already installed: '+target);
+    const path = join(target,'SKILL.md');
+    const prior = unchanged && lstatSync(path,{throwIfNoEntry:false})?.isFile() && readFileSync(path);
+    const next = readFileSync(join(root,files[0][1]));
+    if (prior && prior.equals(next)) console.log('Already installed: '+target);
+    else if (prior && createHash('sha256').update(prior).digest('hex') ===
+        'f505650d469ec3bbb50249e0b23198d2e3ab60ddcd0ee1095b11d1ed0c0a7e98') {
+      replaceFile(path,prior,next);
+      console.log('Upgraded 0.1.0 skill: '+target);
+    } else throw Error('An existing skill differs. Review or move it before reinstalling. No files overwritten.');
     return;
   }
   mkdirSync(target);
   for (const subdir of ['agents','scripts']) mkdirSync(join(target,subdir));
   for (const [dest,src] of files) copyFileSync(join(root,src),join(target,dest),constants.COPYFILE_EXCL);
-  console.log('Installed '+target+'\nAsk your agent to use '+name+' to verify a feature.');
+  console.log('Installed '+target);
 }
 
 try {
   const [command,...args] = process.argv.slice(2);
   if (!command || ['--help','-h'].includes(command)) console.log(usage);
-  else if (command === 'install') install(args);
+  else if (command === 'install') {
+    install(args);
+    if (!args.length) installPreset(process.cwd());
+  }
   else if ((command === 'demo' && !args.length) || (command === 'plan' && args.length === 3) ||
            (command === 'judge' && args.length === 4)) {
     const script = command === 'demo' ? ['demo.mjs'] : ['verify.mjs',command,...args];
