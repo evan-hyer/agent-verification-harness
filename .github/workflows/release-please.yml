@@ -1,0 +1,78 @@
+name: Release Please
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'evan-hyer/agent-verification-harness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      created: ${{ steps.rp.outputs.release_created }}
+      sha: ${{ steps.rp.outputs.sha }}
+      tag: ${{ steps.rp.outputs.tag_name }}
+      pr: ${{ steps.rp.outputs.pr }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Bot-created PRs may not trigger ordinary pull_request workflows.
+  check-pr:
+    needs: release
+    if: needs.release.outputs.pr != ''
+    uses: ./.github/workflows/verify.yml
+    with:
+      revision: refs/pull/${{ fromJSON(needs.release.outputs.pr).number }}/head
+
+  check-release:
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    uses: ./.github/workflows/verify.yml
+    with:
+      revision: ${{ needs.release.outputs.sha }}
+
+  publish:
+    needs: [release, check-release]
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check identity and publish the tested revision using npm trusted publishing
+        env:
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+          RELEASE_SHA: ${{ needs.release.outputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          test "$(node -p 'require("./package.json").name')" = '@evan-hyer/agent-verification-harness'
+          test "v$(node -p 'require("./package.json").version')" = "$RELEASE_TAG"
+          test "v$(node -p 'require("./.release-please-manifest.json")["."]')" = "$RELEASE_TAG"
+          archive=$(npm pack --silent --ignore-scripts)
+          npm publish "$archive" --ignore-scripts --access public --provenance --registry=https://registry.npmjs.org/
