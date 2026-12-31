@@ -1,5 +1,25 @@
 # Agent verification harness
 
+## Install the skill
+
+Teach a coding agent to test the outcome of a change, find false positives and flag missing evidence. Works with Spec Kit or your existing test suite. The installer needs Node 22.14+ and has no runtime dependencies.
+
+Run this from the project where you want the skill. The [release archive](https://github.com/evan-hyer/agent-verification-harness/releases/tag/v0.1.0) works directly with npm.
+
+```sh
+npx --yes https://github.com/evan-hyer/agent-verification-harness/releases/download/v0.1.0/evan-hyer-agent-verification-harness-0.1.0.tgz install
+```
+
+The default destination is `.agents/skills/agent-verification-harness`. Add `--claude` for `.claude/skills` or `--global` for your home directory. The installer refuses to replace a modified skill. To uninstall, remove only that skill's directory after reviewing any local edits.
+
+Open a new agent session and try this prompt.
+
+> Use $agent-verification-harness to review my checkout retry workflow. What could still be broken if the API returns success? Show the smallest test that would catch it, run the authorized checks and tell me what remains unverified.
+
+Run `node .agents/skills/agent-verification-harness/scripts/demo.mjs` for an offline demonstration. The install includes the local decision engine, example contract and ledger demo. Clone the full repository for the live Salesforce lab. Read the [skill instructions](skills/agent-verification-harness/SKILL.md) before installing.
+
+## Start without installing a skill
+
 **[Give this guide to your coding agent](AGENT-START.md)** or paste the following prompt into its chat.
 
 > Read https://raw.githubusercontent.com/evan-hyer/agent-verification-harness/main/AGENT-START.md and run the offline walkthrough. Explain which bug the harness catches. Then suggest one workflow in my project to verify the same way. Do not edit my project or access Salesforce.

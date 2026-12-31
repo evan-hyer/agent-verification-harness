@@ -16,3 +16,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run demo
+      - name: Smoke test the published file set
+        run: |
+          archive=$(npm pack --silent)
+          dest=$(mktemp -d)
+          npm install --prefix "$dest" --ignore-scripts --no-audit --no-fund "$PWD/$archive"
+          cd "$dest"
+          node_modules/.bin/agent-verification-harness install
+          node .agents/skills/agent-verification-harness/scripts/demo.mjs

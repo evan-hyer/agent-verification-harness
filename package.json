@@ -1,20 +1,62 @@
 {
-  "name": "agent-verification-harness",
+  "name": "@evan-hyer/agent-verification-harness",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.14.0"
   },
   "scripts": {
-    "test": "node --test verify.test.mjs salesforce/checks.test.mjs salesforce/apex.test.mjs",
+    "test": "node --test verify.test.mjs salesforce/checks.test.mjs salesforce/apex.test.mjs skill.test.mjs",
     "demo": "node demo.mjs",
     "sales": "node salesforce/run.mjs"
   },
   "devDependencies": {
-    "playwright": "1.65.2"
-  },
-  "dependencies": {
+    "playwright": "1.65.2",
     "@salesforce/core": "9.8.3"
+  },
+  "description": "Install an agent skill for Spec Kit acceptance checks, regression tests and evidence-based workflow verification. Includes a local Node.js verifier.",
+  "author": "Evan Hyer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evan-hyer/agent-verification-harness.git"
+  },
+  "homepage": "https://github.com/evan-hyer/agent-verification-harness#readme",
+  "bugs": {
+    "url": "https://github.com/evan-hyer/agent-verification-harness/issues"
+  },
+  "keywords": [
+    "agent-skills",
+    "agent-skill",
+    "codex",
+    "claude-code",
+    "ai-agents",
+    "coding-agents",
+    "spec-kit",
+    "speckit",
+    "spec-driven-development",
+    "agent-evals",
+    "verification",
+    "acceptance-testing",
+    "end-to-end-testing",
+    "regression-testing",
+    "test-automation",
+    "salesforce",
+    "playwright"
+  ],
+  "bin": {
+    "agent-verification-harness": "bin/agent-verification-harness.mjs"
+  },
+  "files": [
+    "bin/agent-verification-harness.mjs",
+    "skills/agent-verification-harness/SKILL.md",
+    "skills/agent-verification-harness/agents/openai.yaml",
+    "verify.mjs",
+    "demo.mjs",
+    "ledger.mjs",
+    "contract.json"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

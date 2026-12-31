@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Verification Harness"
+  short_description: "Verify agent work against observable outcomes"
+  default_prompt: "Use $agent-verification-harness to identify false positives and verify this feature against its acceptance criteria."
