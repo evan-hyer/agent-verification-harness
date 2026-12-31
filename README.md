@@ -6,10 +6,10 @@
 
 Teach a coding agent to test the outcome of a change, find false positives and flag missing evidence. Works with Spec Kit or your existing test suite. The installer needs Node 22.14+ and has no runtime dependencies.
 
-Run this from the project where you want the skill. The [release archive](https://github.com/evan-hyer/agent-verification-harness/releases/tag/v0.1.0) works directly with npm.
+Install the [npm package](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness) from the project where you want the skill.
 
 ```sh
-npx --yes https://github.com/evan-hyer/agent-verification-harness/releases/download/v0.1.0/evan-hyer-agent-verification-harness-0.1.0.tgz install
+npx @evan-hyer/agent-verification-harness install
 ```
 
 The default destination is `.agents/skills/agent-verification-harness`. Add `--claude` for `.claude/skills` or `--global` for your home directory. The installer refuses to replace a modified skill. To uninstall, remove only that skill's directory after reviewing any local edits.

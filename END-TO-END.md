@@ -30,10 +30,10 @@ The agent or developer coordinates this loop. The decision engine compares obser
 
 ## 2. Install the skill or try the demo
 
-Use Node 22.14 or later. From a project directory, run the versioned GitHub release with npm.
+Use Node 22.14 or later. From a project directory, install the [published npm skill](https://www.npmjs.com/package/@evan-hyer/agent-verification-harness).
 
 ```sh
-npx --yes https://github.com/evan-hyer/agent-verification-harness/releases/download/v0.1.0/evan-hyer-agent-verification-harness-0.1.0.tgz install
+npx @evan-hyer/agent-verification-harness install
 node .agents/skills/agent-verification-harness/scripts/demo.mjs
 ```
 
@@ -199,7 +199,7 @@ flowchart LR
     G --> H
 ```
 
-The [package manifest](package.json) declares the executable, file allowlist and discovery keywords. GitHub topics help readers find the repository. npm keywords apply to registry search after publication. The [versioned GitHub archive](https://github.com/evan-hyer/agent-verification-harness/releases/tag/v0.1.0) is the tested installation path.
+The [package manifest](package.json) declares the executable, file allowlist and discovery keywords. GitHub topics help readers find the repository. npm keywords apply to registry search after publication. The [versioned GitHub archive](https://github.com/evan-hyer/agent-verification-harness/releases/tag/v0.1.0) is also available as a tested fallback.
 
 For maintainers, GitHub release access and npm registry access are separate. [npm login](https://docs.npmjs.com/cli/v11/commands/npm-login/) authorizes the CLI. Verify the publisher with `npm whoami`, then [publish](https://docs.npmjs.com/cli/v11/commands/npm-publish/) the tested archive with public access. Check the registry version and install it in a fresh directory before advertising a short package-name command. Users installing the public archive do not need a publisher account.
 
@@ -209,7 +209,7 @@ For maintainers, GitHub release access and npm registry access are separate. [np
 | --- | --- | --- |
 | Requirements engineering | Skill instructions, review prompt and worksheet | Automatically trigger a review and reconcile all requirements |
 | Verification | Contract planner, local judge and Salesforce runners | Trusted collection and independent enforcement |
-| Delivery | Public skill archive, starter template and offline CI | Protected merge and release policy |
+| Delivery | Published npm skill, starter template and offline CI | Protected merge and release policy |
 | Continuous learning | Repeatable fault experiment | Automated replay corpus and reliability tracking |
 
 Start with one costly mistake in your own workflow. Write down what a false success looks like. Then decide which observation would expose it before you ask an agent to implement the feature.
