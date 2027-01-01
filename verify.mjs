@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const demand = (ok, message) => { if (!ok) throw new Error(message); };
@@ -36,10 +37,64 @@ export function readJson(bytes) {
   return parsed;
 }
 
+const record = value => value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length;
+const exampleKey = e => e.claim + '/' + e.id;
+
+// Inventory checks run before gate filtering. An example can require several
+// observations, but only observations at the selected gate need results now.
+function reconcile(spec) {
+  const findings = [];
+  const claims = new Set(spec.obligations.map(o => o.claim));
+  const checks = new Map(spec.checks.map(c => [c.id, c]));
+  const examples = new Map();
+  demand(Array.isArray(spec.examples), 'Invalid examples');
+  for (const e of spec.examples) {
+    fields(e, ['claim','id','input','expected','checks']);
+    demand(id(e.id) && claims.has(e.claim), 'Invalid example or undeclared claim');
+    const key = exampleKey(e);
+    demand(!examples.has(key), 'Duplicate example ' + key);
+    examples.set(key, e);
+    demand(record(e.input) && (e.expected === null || record(e.expected)), 'Invalid input or expectation ' + key);
+    demand(Array.isArray(e.checks) && unique(e.checks) && e.checks.every(id), 'Invalid example checks ' + key);
+    if (e.expected === null) findings.push({claim:e.claim, key, status:'unresolved'});
+    if (!e.checks.length) findings.push({claim:e.claim, key, status:'missing-check'});
+    for (const name of e.checks) {
+      const c = checks.get(name);
+      demand(!c || c.claim === e.claim, 'Example mapped to wrong claim ' + key);
+      if (!c?.cases.includes(e.id)) findings.push({
+        claim:e.claim, key:name + '/' + e.id, status:c ? 'missing-case' : 'missing-check'
+      });
+    }
+  }
+  for (const c of spec.checks) for (const name of c.cases) {
+    if (!examples.get(c.claim + '/' + name)?.checks.includes(c.id)) {
+      findings.push({claim:c.claim, key:c.id + '/' + name, status:'missing-example'});
+    }
+  }
+  return findings;
+}
+
+// Compare independent approved inputs and expectations, including the required
+// execution paths. Additions are allowed. Reordering a mapping is immaterial.
+function approvedChanges(spec, approved) {
+  demand(approved.examples && !approved.findings, 'Expected complete approved examples');
+  function inventory(source) {
+    const paths = new Map(source.checks.map(({id, claim, runner, environment, from}) =>
+      [id, {id, claim, runner, environment, from}]));
+    return new Map((source.examples ?? []).map(e => [exampleKey(e), {
+      input:e.input, expected:e.expected, checks:[...e.checks].sort().map(id => paths.get(id))
+    }]));
+  }
+  const current = inventory(spec);
+  const baseline = inventory(approved);
+  return approved.examples.filter(e => !isDeepStrictEqual(current.get(exampleKey(e)), baseline.get(exampleKey(e))))
+    .map(e => ({claim:e.claim, key:exampleKey(e), status:'approval-required'}));
+}
+
 // Pin the contract bytes independently of the candidate. This is identity, not authentication.
-export function plan(bytes, candidate, gate) {
+export function plan(bytes, candidate, gate, approvedBytes) {
   const spec = readJson(bytes);
-  fields(spec,['version','obligations','checks']);
+  fields(spec,['version','obligations','checks','examples']);
   demand(typeof candidate === 'string' && /^[0-9a-f]{64}$/.test(candidate), 'Expected a SHA-256 candidate digest');
   demand(spec.version === 1 && Array.isArray(spec.checks) && spec.checks.length, 'Invalid contract');
   demand(['local','merge','release'].includes(gate), 'Unknown gate');
@@ -61,7 +116,16 @@ export function plan(bytes, candidate, gate) {
   }
   const checks = spec.checks.filter(c => levels.indexOf(c.from) <= levels.indexOf(gate));
   demand(checks.length, 'Empty gate');
-  const result = freeze({ version: 1, contract: digest(bytes), candidate, gate, checks });
+  const findings = spec.examples === undefined ? [] : reconcile(spec);
+  const result = { version: 1, contract: digest(bytes), candidate, gate, checks };
+  if (spec.examples !== undefined) result.examples = spec.examples;
+  if (approvedBytes !== undefined) {
+    const approved = plan(approvedBytes, candidate, 'release');
+    result.approvedContract = approved.contract;
+    findings.push(...approvedChanges(spec, approved));
+  }
+  if (findings.length) Object.assign(result, {verdict:'incomplete', findings});
+  freeze(result);
   plans.add(result);
   return result;
 }
@@ -82,7 +146,7 @@ export function judge(p, evidence) {
     demand(!rows.has(key), 'Duplicate result ' + key);
     rows.set(key, r.status);
   }
-  const findings = [];
+  const findings = [...(p.findings ?? [])];
   for (const c of p.checks) for (const name of c.cases) {
     const key = c.id + '/' + name;
     const status = rows.get(key) ?? 'missing';
@@ -90,6 +154,7 @@ export function judge(p, evidence) {
   }
   const verdict = findings.some(f => f.status === 'fail') ? 'fail' : findings.length ? 'incomplete' : 'pass';
   return { gate: p.gate, candidate: p.candidate, contract: p.contract, verdict, findings,
+    ...(p.approvedContract ? {approvedContract:p.approvedContract} : {}),
     trust: 'local-unattested', authorizesRelease: false };
 }
 
@@ -97,7 +162,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const [command, file, candidate, gate, result] = process.argv.slice(2);
     demand(['plan','judge'].includes(command), 'Usage: node verify.mjs plan|judge CONTRACT SHA256 GATE [RESULTS]');
-    const p = plan(readFileSync(file), candidate, gate);
+    const approved = process.env.AVH_APPROVED_CONTRACT;
+    const p = plan(readFileSync(file), candidate, gate, approved === undefined ? undefined : readFileSync(approved));
     const out = command === 'plan' ? p : judge(p, readJson(readFileSync(result)));
     console.log(JSON.stringify(out, null, 2));
     process.exitCode = ({ pass: 0, fail: 1, incomplete: 2 })[out.verdict] ?? 0;
