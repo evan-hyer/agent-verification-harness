@@ -5,4 +5,4 @@ While designing the change, open the named examples for the selected feature. Ke
 
 Surface unresolved business expectations, missing observers or permission needs before relying on them. Carry any proposed changes to external cases forward for review. For unchanged behavior reference existing regression coverage. Do not implement code, run live checks or claim verification during planning.
 
-Run the installed agent-verification-harness skill?s read-only plan check on the selected examples contract when available. Report mapping gaps. Do not create a second copy of examples.
+Run the read-only plan check from the installed agent-verification-harness skill on the selected examples contract when available. Report mapping gaps. Do not create a second copy of examples.

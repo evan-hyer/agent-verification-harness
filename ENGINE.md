@@ -58,6 +58,12 @@ The design separates repairs from preserved behavior, as in [SWE-bench's grader]
 
 This is a finite behavioral sample. It cannot estimate agent quality, speed, cost or live Salesforce performance. Add a paired good case and realistic fault when a blind spot surfaces, then regrade both revisions with the same suite. Compare raw totals across runs only when the suite digest matches.
 
+### Published release comparisons
+
+The [Benchmarks section](https://evan-hyer.github.io/agent-verification-harness/#benchmarks) lets you select adjacent releases, filter changed outcomes and inspect individual findings. Download the JSON for the exact revisions, Node version and suite digest. These are retrospective results. For example, an older release can fail today's gate even if it passed every check when it shipped.
+
+The [Pages workflow](.github/workflows/pages.yml) rebuilds after site or suite changes and after Release Please validates a new GitHub tag. It replays stable tags on the first-parent history with one suite. Publication to npm has a separate approval gate. Site data is generated in the build, without edits to source or manual entry of scores.
+
 ## Security boundary
 
 This is a local comparison tool. Anyone able to write the input can fabricate passing observations. The generic reducer has no authenticated collector or signing service. The Sales Cloud adapter supplies local observations only. Even a release-labeled pass is local and unauthenticated. Never use it as a protected status check. The planning and verification commands described in ARCHITECTURE.md beyond this subset are proposed interfaces.

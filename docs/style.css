@@ -79,3 +79,48 @@ dl{display:grid;grid-template-columns:1fr auto;margin:24px 0 0}
 dt,dd{margin:0;border-top:1px solid var(--line);padding:14px 0;font-size:clamp(14px,1.2vw,17px)}
 dd{text-align:right;font-weight:bold}
 dd:nth-of-type(4){color:#b13812}
+
+#benchmarks{padding:76px 0;border-bottom:1px solid var(--line)}
+.bench-heading,.measure{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bench-heading{flex-wrap:wrap;margin:16px 0 32px}
+.bench-heading h2{margin:0}
+#benchmarks label{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;font-weight:bold}
+#benchmarks select{font:15px Consolas,monospace;background:var(--paper);color:var(--ink);border:1px solid #81938a;border-radius:6px;padding:11px}
+.bench-grid,.steps{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;margin-bottom:36px}
+.scorecard{background:var(--ink);color:var(--paper);padding:clamp(20px,3vw,38px);border-radius:12px}
+.total{font:64px Georgia;letter-spacing:-3px;margin:8px 0 16px}
+#tiles{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin-bottom:18px}
+#tiles span{height:18px;background:#ff906a;border-radius:2px}
+#tiles .correct{background:#a9ecc2}
+#tiles .unsupported{background:repeating-linear-gradient(-45deg,#516960 0 3px,#81948c 3px 5px)}
+#breakdown{font:14px/1.6 Consolas,monospace}
+.measure{margin:17px 0;font:16px Consolas,monospace}
+.bar{height:14px;background:#dfdfd6;border-radius:3px;overflow:hidden;flex:1}
+.bar span{display:block;height:100%;background:#6b837a}
+.measure:last-child .bar span{background:var(--ink)}
+#delta{font-size:16px}
+#benchmarks details{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}
+#benchmarks summary{cursor:pointer;font-weight:bold;font-size:18px}
+#benchmarks details[open]>summary{margin-bottom:16px}
+#results summary{font:15px/1.5 Consolas,monospace}
+#results summary span:last-child{float:right}
+#results code{display:block}
+#results p{margin-top:18px}
+.steps{align-items:start;grid-template-columns:repeat(3,1fr);gap:4%;margin:30px 0 0}
+.steps p{font-size:16px}
+@media(max-width:900px){
+header nav a:first-child{display:block}
+header nav a:last-child{display:none}
+.bench-grid,.steps{grid-template-columns:1fr;gap:24px}
+#benchmarks{padding:48px 0}
+#results summary span:last-child{float:none;display:block;font-size:13px}
+}
+@media(max-width:540px){
+header .wrap{flex-wrap:wrap;gap:4px;padding:12px 0}
+header nav{font-size:13px}
+.brand{font-size:15px}
+.total{font-size:52px}
+#tiles{gap:3px}
+#tiles span{height:12px}
+.measure{font-size:14px;gap:10px}
+}

@@ -1,6 +1,6 @@
 # Agent verification harness
 
-[MIT licensed](LICENSE) · [Spec Kit preset](speckit/README.md)
+[Compare benchmark results](https://evan-hyer.github.io/agent-verification-harness/#benchmarks) · [MIT licensed](LICENSE) · [Spec Kit preset](speckit/README.md)
 
 Carry a small set of reviewed examples from a feature request to the tests that prove it works. With supported Spec Kit projects, use the same Codex commands you already use. [Follow a Salesforce example](END-TO-END.md) from the first design question through a real fault and repair, or [see the sources behind the design](REFERENCES.md).
 
