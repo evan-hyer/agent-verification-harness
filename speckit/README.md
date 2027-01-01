@@ -8,7 +8,7 @@ Use a clean Spec Kit project and review any existing presets first. The command 
 
 <!-- x-release-please-start-version -->
 ```sh
-specify preset add --from https://github.com/evan-hyer/agent-verification-harness/releases/download/v0.2.0/agent-verification-harness.zip
+specify preset add --from https://github.com/evan-hyer/agent-verification-harness/releases/download/v0.3.0/agent-verification-harness.zip
 ```
 <!-- x-release-please-end -->
 
