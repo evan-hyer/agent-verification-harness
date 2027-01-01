@@ -4,6 +4,12 @@
 
 Carry a small set of reviewed examples from a feature request to the tests that prove it works. With supported Spec Kit projects, use the same Codex commands you already use. [Follow a Salesforce example](END-TO-END.md) from the first design question through a real fault and repair, or [see the sources behind the design](REFERENCES.md).
 
+## Catch a passing suite that missed a charge
+
+The [ledger experiment](verify.test.mjs) deliberately drops the lost-reply case. The remaining check passes against a ledger that can charge twice. With [reviewed examples](examples/ledger.json), the same run is **incomplete** and names the missing case. Restore the case and the broken ledger **fails**. Repair the ledger and both checks **pass**. Run the ordinary test suite to reproduce it offline.
+
+Contracts may now include [structured examples and an independent baseline](ENGINE.md#reviewed-examples). The seven existing Spec Kit stages ask agents to use these checks when available. A trusted workflow must invoke the verifier to enforce them. No extra feature documents are required.
+
 ## Install the skill
 
 Maintainers can follow the [Release Please and npm publishing guide](RELEASING.md).
@@ -22,7 +28,9 @@ For the published npm version, use the same install command as before.
 npx @evan-hyer/agent-verification-harness install
 ```
 
-The default destination is `.agents/skills/agent-verification-harness`. An unmodified 0.1.0 install can upgrade in place. The installer refuses to overwrite edited skill files. A project with a missing CLI, customized Spec Kit commands or an unsupported configuration keeps the standalone skill and gets a reason for the skipped preset. `--claude` and `--global` select standalone installs only. See [compatibility and removal](SPECKIT.md#installation-and-removal).
+The default destination is `.agents/skills/agent-verification-harness`. Unmodified 0.1.0 and 0.2.0 standalone installs can upgrade in place. To update an existing preset, back up edits, remove the old preset with Spec Kit and rerun the installer. The installer refuses to overwrite edited skill files. A project with a missing CLI, customized Spec Kit commands or an unsupported configuration keeps the standalone skill and gets a reason for the skipped preset. `--claude` and `--global` select standalone installs only. See [compatibility and removal](SPECKIT.md#installation-and-removal).
+
+Skills.sh users can also install with `npx skills add evan-hyer/agent-verification-harness`. Both routes include the same offline scripts. Only the npm installer attempts automatic preset setup.
 
 Open a new session. If the installer reported a preset installation, [use your normal Spec Kit workflow](#use-it-with-spec-kit). To try the standalone skill, ask your agent the following.
 

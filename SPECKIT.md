@@ -66,3 +66,7 @@ The [compatibility test](.github/scripts/compat.mjs) exercises packed installati
 The preset supplies instructions. It does not enforce human review, freeze expectations, run the project's tests at install time or guarantee the agent followed the instructions. A requirement omitted from both examples and checks can escape. Keep consequential expectations and the runner under independent review. Trusted CI must verify the final candidate and required environments separately.
 
 The repository's optional `preflight.mjs` checks document presence for an explicit feature directory. It does not verify behavior or choose a feature for the user. The local [decision engine](ENGINE.md) remains available for projects that already collect structured evidence.
+
+### Structured examples in the existing stages
+
+When a feature already uses a [structured contract](ENGINE.md#reviewed-examples), specify and clarify surface unresolved decisions. Plan and analyze use the installed skill's read-only planner when the contract and candidate are available. Tasks carry case IDs forward. Implement compares final observations with the contract. Converge reports remaining gaps. Without a trusted baseline, approval is unchecked. The preset alone has no executable engine. These are agent instructions, so a required CI check should independently run the same comparison for consequential changes.

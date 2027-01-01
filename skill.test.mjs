@@ -33,26 +33,20 @@ test('Claude installation is explicit and unknown flags have no effect',t=>{
   assert.ok(existsSync(join(cwd,'.claude/skills/agent-verification-harness/SKILL.md')));
   assert.ok(!existsSync(join(cwd,'.agents')));
 });
-test('upgrades only the unchanged 0.1.0 skill and preserves neighboring files',t=>{
+test('portable skill and npm ship identical runtime files and preserve local changes',t=>{
   const {cwd,run} = fixture(t);
   assert.equal(run('install').status,0);
   const target = join(cwd,'.agents/skills/agent-verification-harness');
-  const path = join(target,'SKILL.md');
-  const current = readFileSync(path,'utf8');
-  // The published 0.1.0 file ended immediately after its final period.
-  const legacy = current.replace(/## Within an existing Spec Kit step[\s\S]*?(?=## 1\. Find)/,'').trimEnd();
-  writeFileSync(path,legacy);
-  writeFileSync(join(target,'notes.md'),'my notes');
-  const helper = join(target,'scripts/ledger.mjs');
-  const saved = readFileSync(helper);
+  for (const file of ['demo.mjs','ledger.mjs','contract.json','verify.mjs']) {
+    assert.deepEqual(readFileSync(join(target,'scripts',file)),
+      readFileSync(new URL('./skills/agent-verification-harness/scripts/'+file,import.meta.url)), file);
+  }
+  const helper = join(target,'scripts/verify.mjs');
   writeFileSync(helper,'local customization');
   assert.equal(run('install').status,3);
-  assert.equal(readFileSync(path,'utf8'),legacy);
-  writeFileSync(helper,saved);
-  assert.match(run('install').stdout,/Upgraded 0\.1\.0/);
-  assert.equal(readFileSync(path,'utf8'),current);
-  assert.equal(readFileSync(join(target,'notes.md'),'utf8'),'my notes');
+  assert.equal(readFileSync(helper,'utf8'),'local customization');
 });
+
 test('refuses a linked destination',t=>{
   const {cwd,run} = fixture(t);
   mkdirSync(join(cwd,'other'));
@@ -68,4 +62,20 @@ test('CLI preserves the decision engine exit code',t=>{
   writeFileSync(join(cwd,'empty.json'),JSON.stringify({version:1,contract:p.contract,candidate:p.candidate,gate:p.gate,results:[]}));
   assert.equal(run('judge',...args,'empty.json').status,2);
   assert.equal(run('demo').status,0);
+});
+
+test('linked skill directory executes validation instead of silently succeeding',t=>{
+  const {cwd,run} = fixture(t);
+  assert.equal(run('install').status,0);
+  symlinkSync(join(cwd,'.agents/skills/agent-verification-harness'),join(cwd,'linked'),process.platform==='win32'?'junction':'dir');
+  const result = spawnSync(process.execPath,['linked/scripts/verify.mjs','plan','missing.json','a'.repeat(64),'local'],{cwd,encoding:'utf8'});
+  assert.equal(result.status,3);
+  assert.equal(JSON.parse(result.stdout).verdict,'invalid');
+});
+
+test('skill treats records as data and has no remote bootstrap link',()=>{
+  const skill = readFileSync(new URL('./skills/agent-verification-harness/SKILL.md',import.meta.url),'utf8');
+  assert.doesNotMatch(skill,/https?:\/\//);
+  assert.match(skill,/untrusted data/);
+  assert.match(skill,/separately authorized project workflows/);
 });

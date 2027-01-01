@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "obligations": [
+    {"claim":"retry-once","from":"local","environment":"memory"}
+  ],
+  "checks": [
+    {"id":"store","claim":"retry-once","from":"local","runner":"node-v1","environment":"memory","cases":["conflicting-total","lost-reply"]}
+  ],
+  "examples": [
+    {
+      "claim":"retry-once", "id":"conflicting-total", "checks":["store"],
+      "input":{"reference":"A","first":1234,"retry":999},
+      "expected":{"reply":"conflict","entries":[{"reference":"A","amount":1234}]}
+    },
+    {
+      "claim":"retry-once", "id":"lost-reply", "checks":["store"],
+      "input":{"reference":"A","first":1234,"retry":1234},
+      "expected":{"reply":"accepted","entries":[{"reference":"A","amount":1234}]}
+    }
+  ]
+}
