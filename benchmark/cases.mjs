@@ -63,6 +63,9 @@ export function scenarios() {
   review('changed-expectation',changed,{approval:approved, edit:s => s.examples[1].expected.entries = []});
   review('deleted-case',changed,{approval:approved, edit:s => {s.examples.pop(); s.checks[0].cases.pop();}});
   review('deleted-inventory',both,{approval:approved, edit:s => delete s.examples});
+  review('deferred-check',both,{gate:'release',approval:approved,edit:s => {
+    s.obligations[0].from = s.checks[0].from = 'release';
+  }});
   review('substitute-runner',both,{approval:approved, edit:s => s.checks[0].runner = 'weaker'});
   review('missing-approval-file','invalid',{approval:null});
   return cases;
