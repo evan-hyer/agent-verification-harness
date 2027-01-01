@@ -16,7 +16,7 @@ agent-verification-harness judge CONTRACT SHA256 local|merge|release EVIDENCE
 
 Install defaults to .agents/skills in the current directory.
 --claude selects .claude/skills. --global selects your home directory.
-An unmodified 0.1.0 skill can be upgraded. Local Codex installs also try
+An unmodified 0.1.0 or 0.2.0 skill can be upgraded. Local Codex installs also try
 the bundled preset in supported Spec Kit projects. Demo runs locally without credentials.`;
 
 function install(flags) {
@@ -37,19 +37,37 @@ function install(flags) {
   ];
   const current = lstatSync(target,{throwIfNoEntry:false});
   if (current) {
-    const unchanged = current.isDirectory() && ['agents','scripts'].every(d=>
-      lstatSync(join(target,d),{throwIfNoEntry:false})?.isDirectory()) &&
-      files.slice(1).every(([dest,src])=>lstatSync(join(target,dest),{throwIfNoEntry:false})?.isFile() &&
-        readFileSync(join(target,dest)).equals(readFileSync(join(root,src))));
-    const path = join(target,'SKILL.md');
-    const prior = unchanged && lstatSync(path,{throwIfNoEntry:false})?.isFile() && readFileSync(path);
-    const next = readFileSync(join(root,files[0][1]));
-    if (prior && prior.equals(next)) console.log('Already installed: '+target);
-    else if (prior && createHash('sha256').update(prior).digest('hex') ===
-        'f505650d469ec3bbb50249e0b23198d2e3ab60ddcd0ee1095b11d1ed0c0a7e98') {
-      replaceFile(path,prior,next);
-      console.log('Upgraded 0.1.0 skill: '+target);
-    } else throw Error('An existing skill differs. Review or move it before reinstalling. No files overwritten.');
+    const refuse = () => { throw Error('An existing skill differs. Review or move it before reinstalling. No files overwritten.'); };
+    const stat = p => lstatSync(join(target,p),{throwIfNoEntry:false});
+    if (!current.isDirectory() || !stat('agents')?.isDirectory() ||
+        (stat('scripts') && !stat('scripts').isDirectory())) refuse();
+    const normalized = bytes => Buffer.from(bytes.toString('latin1').replaceAll('\r\n','\n'),'latin1');
+    const hash = bytes => createHash('sha256').update(normalized(bytes)).digest('hex');
+    const versions = new Map([
+      ['f505650d469ec3bbb50249e0b23198d2e3ab60ddcd0ee1095b11d1ed0c0a7e98','0.1.0'],
+      ['609d9e0b3c21f259f11c6684abb54691f4f881651659c87762f77cd521394eb5','0.2.0']
+    ]);
+    if (!stat('SKILL.md')?.isFile()) refuse();
+    const version = versions.get(hash(readFileSync(join(target,'SKILL.md'))));
+    const instructionsOnly = version === '0.2.0' && !stat('scripts');
+    const changes = [];
+    for (const [dest,src] of files) {
+      if (instructionsOnly && dest.startsWith('scripts/')) continue;
+      if (!stat(dest)?.isFile()) refuse();
+      const path = join(target,dest);
+      const before = readFileSync(path);
+      const after = readFileSync(join(root,src));
+      if (normalized(before).equals(normalized(after))) continue;
+      if (!version || !(dest === 'SKILL.md' || (src === 'verify.mjs' &&
+          hash(before) === '1b4ad4eaadb3169c72968b5507239f2e9340dae33c842e0fa1b4606192c8968a'))) refuse();
+      changes.unshift({path,before,after});
+    }
+    if (instructionsOnly) {
+      mkdirSync(join(target,'scripts'));
+      for (const [dest,src] of files.slice(2)) copyFileSync(join(root,src),join(target,dest),constants.COPYFILE_EXCL);
+    }
+    for (const {path,before,after} of changes) replaceFile(path,before,after);
+    console.log((version ? 'Upgraded '+version+' skill: ' : 'Already installed: ')+target);
     return;
   }
   mkdirSync(target);

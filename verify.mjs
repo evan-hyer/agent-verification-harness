@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -158,7 +158,7 @@ export function judge(p, evidence) {
     trust: 'local-unattested', authorizesRelease: false };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && existsSync(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const [command, file, candidate, gate, result] = process.argv.slice(2);
     demand(['plan','judge'].includes(command), 'Usage: node verify.mjs plan|judge CONTRACT SHA256 GATE [RESULTS]');
