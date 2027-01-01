@@ -2,7 +2,7 @@ schema_version: "1.0"
 preset:
   id: "agent-verification-harness"
   name: "Agent Verification Harness"
-  version: "0.2.0" # x-release-please-version
+  version: "0.3.0" # x-release-please-version
   description: "Carry reviewed acceptance examples through the existing Spec Kit workflow."
   author: "Evan Hyer"
   repository: "https://github.com/evan-hyer/agent-verification-harness"

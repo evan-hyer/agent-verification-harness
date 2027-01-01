@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/evan-hyer/agent-verification-harness/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+
+### Features
+
+* verify reviewed examples and ship a safer portable skill ([#4](https://github.com/evan-hyer/agent-verification-harness/issues/4)) ([3efb797](https://github.com/evan-hyer/agent-verification-harness/commit/3efb7976f1011152db79bf188ae3460234871205))
+
 ## [0.2.0](https://github.com/evan-hyer/agent-verification-harness/compare/v0.1.0...v0.2.0) (2026-12-31)
 
 
