@@ -6,7 +6,7 @@
     "node": ">=22.14.0"
   },
   "scripts": {
-    "test": "node --test verify.test.mjs salesforce/checks.test.mjs salesforce/apex.test.mjs skill.test.mjs speckit.test.mjs",
+    "test": "node --test verify.test.mjs salesforce/checks.test.mjs salesforce/apex.test.mjs skill.test.mjs speckit.test.mjs benchmark/gate.test.mjs",
     "demo": "node demo.mjs",
     "sales": "node salesforce/run.mjs"
   },

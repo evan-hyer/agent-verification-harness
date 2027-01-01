@@ -11,3 +11,4 @@ test-results/
 *.pem
 *.tgz
 .npmrc
+/docs/benchmarks.json

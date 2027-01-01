@@ -7,11 +7,12 @@
 <meta name="description" content="Help your coding agent test business outcomes with reviewed examples. Explore a real Salesforce fault and repair, then try the offline demo.">
 <link rel="stylesheet" href="style.css">
 <script defer src="site.js"></script>
+<script defer src="benchmarks.js"></script>
 </head>
 <body>
 <header><div class="wrap">
 <a class="brand" href="./"><svg width="34" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 21l17 9 17-9v5l-17 9-17-9zm0-8 17 9 17-9v5l-17 9-17-9z" fill="currentColor"/><path d="M1 10l17-9 17 9-17 9z" fill="#f45422"/></svg>Agent Verification Harness</a>
-<nav><a href="#experiment">Case studies</a><a href="#install">Install</a><a href="https://github.com/evan-hyer/agent-verification-harness">GitHub ↗</a></nav>
+<nav><a href="#benchmarks">Benchmarks</a><a href="#experiment">Case studies</a><a href="#install">Install</a><a href="https://github.com/evan-hyer/agent-verification-harness">GitHub ↗</a></nav>
 </div></header>
 <main>
 <section class="wrap hero">
@@ -63,6 +64,37 @@
 <dt>After repair</dt><dd>Wish retained</dd>
 </dl>
 </div>
+</section>
+<section id="benchmarks" class="wrap" aria-labelledby="bench-title">
+<div class="label"><i></i> Benchmarks &nbsp; / &nbsp; Release history</div>
+<div class="bench-heading"><h2 id="bench-title">What changed?</h2>
+<label>Compare releases <select id="versions" disabled></select></label></div>
+<p id="load-state" role="status">Loading release results…</p>
+<div id="bench-body" hidden>
+<div class="bench-grid">
+<div class="scorecard">
+<div class="label" id="gate-label"></div>
+<div class="total" id="score"></div>
+<div id="tiles" aria-hidden="true"></div>
+<div id="breakdown"></div>
+</div>
+<div class="compare"><h3>Same scenarios, both versions</h3>
+<div id="bars"></div>
+<p id="delta" aria-live="polite"></p>
+<div id="compare-links"></div></div>
+</div>
+<details class="bench-list"><summary id="case-title">Explore the scenarios</summary>
+<label>Show <select id="case-filter"><option value="all">All scenarios</option><option value="changed">Changed outcomes</option><option value="miss">Missed or unsupported</option></select></label>
+<div id="results"></div></details>
+</div>
+<details class="method"><summary>How the benchmark works</summary>
+<div class="steps">
+<div><h3>01 &nbsp; Replay</h3><p>Each site build runs the same offline scenarios against successive GitHub release tags. This is a retrospective comparison using today’s suite. It includes simulated Salesforce records, installer behavior and evidence checks.</p></div>
+<div><h3>02 &nbsp; Compare</h3><p>A correct result can mean rejecting a bad input. Each scenario has an expected outcome. Only scenarios supported on both sides count toward the shared score. Newly supported cases appear separately.</p></div>
+<div><h3>03 &nbsp; Gate</h3><p>Every required case must match. One new success cannot cancel a regression. The gate measures the verifier on known scenarios. It cannot establish live org behavior, agent reliability or the completeness of the business rules.</p></div>
+</div>
+<a href="benchmarks.json">Download results (JSON)</a> · <a id="suite-link" href="https://github.com/evan-hyer/agent-verification-harness/tree/main/benchmark">Inspect the suite ↗</a>
+</details>
 </section>
 <section class="wrap split" id="install">
 <div>
