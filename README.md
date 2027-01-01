@@ -66,6 +66,8 @@ npm test
 
 The demo exits zero when the expected successes **and** intentional failures occur. GitHub Actions runs the offline suite and demo without Salesforce credentials.
 
+In a full Git clone, `npm test` also [benchmarks both revisions](ENGINE.md#benchmark-updates) on the same verifier, installer and simulated Sales Cloud scenarios. The summary separates fixes, regressions and new coverage. A single candidate miss fails the check even if the total score improved.
+
 ## Run the live Sales Cloud lab
 
 Use a current Salesforce CLI, an authenticated Dev Hub with scratch capacity, and the dependencies above. Tested with Node 26.15.1 and Salesforce CLI 2.162.7 on Windows. Use a newly created, disposable English-language scratch org with the supplied definition. If your Dev Hub is already authenticated, skip login and substitute its alias for my-hub.

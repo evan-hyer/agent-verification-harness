@@ -13,14 +13,29 @@ jobs:
   offline:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      AVH_BENCH_BASE: ${{ github.event.pull_request.base.sha }}
+      AVH_BENCH_CANDIDATE: HEAD
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      # Check the merge result with the base branch's rubric before running
+      # any npm scripts. The introducing PR has no prior rubric to replay.
+      - name: Replay the base benchmark on pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          git rev-parse --verify "$AVH_BENCH_BASE^{commit}"
+          if git cat-file -e "$AVH_BENCH_BASE:benchmark/gate.test.mjs"; then
+            suite=$(mktemp -d)
+            git archive "$AVH_BENCH_BASE" benchmark contract.json examples/ledger.json | tar -x -C "$suite"
+            node --test "$suite/benchmark/gate.test.mjs"
+          fi
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run demo

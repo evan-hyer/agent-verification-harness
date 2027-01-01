@@ -30,6 +30,34 @@ Plan validates mappings in both directions across all gates. Only evidence colle
 
 To protect previously reviewed examples, supply a complete prior contract from a trusted review revision as the fourth argument to plan, or set AVH_APPROVED_CONTRACT to its file path for both plan and judge. Old inputs, expectations and observation paths must be preserved. Additions are allowed. Changed or removed examples require review and yield approval-required. A missing baseline file is invalid. An absent setting means no comparison was made. The approvedContract digest identifies the baseline used, without authenticating who approved it. Keep the verifier and baseline under independent control and avoid logging sensitive inputs.
 
+## Benchmark updates
+
+Run `npm test` in a full clone with release tags. Inspect the summary or open `artifacts/benchmark.json` for each expected and observed outcome, both commit IDs, runtime fingerprints, Node version and a digest of the grading code and fixtures. The report covers the benchmark only. Other tests can still fail.
+
+| Run | Base | Candidate |
+| --- | --- | --- |
+| Local edits to the [runtime files](benchmark/run.mjs) | HEAD | Working files |
+| Clean runtime, push or release | Nearest stable first-parent release tag strictly before the candidate | Checkout |
+| Pull request | Exact base commit | Proposed merge result |
+
+To replay two releases in PowerShell, set the refs for the benchmark portion of the ordinary suite. Other tests still exercise this checkout.
+
+```powershell
+$env:AVH_BENCH_BASE = 'v0.2.0'
+$env:AVH_BENCH_CANDIDATE = 'v0.3.0'
+try { npm test } finally { Remove-Item Env:AVH_BENCH_BASE, Env:AVH_BENCH_CANDIDATE }
+```
+
+Both snapshots run in separate temporary directories under the same Node executable with a minimal environment. The grader supplies the [contracts and evidence](benchmark/cases.mjs), independent of each snapshot's discovered checks. Correct CLI decisions require the expected exit status, verdict, identity, trust limits and exact findings. Clean cases catch a verifier that blocks everything. Faults include stale evidence, skipped checks, conflicting results, a dropped retry and a removed approved inventory. The installer runs against disposable local files. [Simulated REST and Lightning routes](benchmark/observer.mjs) challenge the real observer with missing, duplicate, replaced, misassigned and late Tasks, lost-sale side effects and a rejected concurrent request.
+
+The gate requires every candidate case to be correct. A false pass accepts bad input or misses a fault. A false block rejects a good case. A wrong finding still fails even when the verdict is right. A missing revision, malformed output or timeout fails the run. The comparison counts cases supported by both versions and records newly covered scenarios separately. The known pre-examples verifier is identified by exact file digest. Its rejections of reviewed inputs receive no credit, even on intentionally invalid inputs.
+
+**Measured on Node 26.15.1 for Windows** with v0.2.0 and v0.3.0. Shared cases rose from 33/34 to 34/34. Invoking an installed verifier through a linked directory used to silently succeed for a missing contract. The newer release returned invalid. All 13 newly supported review cases passed. In one of those, deleting the examples had previously yielded a pass because the older verifier ignored the approval file. The 20 shared evidence cases and 10 simulated observer cases held steady. As a sensitivity check, treating missing results as passing and disabling due-date validation in a disposable snapshot reduced 47/47 to 43/47, including three false passes.
+
+The design separates repairs from preserved behavior, as in [SWE-bench's grader](https://github.com/SWE-bench/SWE-bench/blob/main/swebench/harness/grading.py). The [offline job](.github/workflows/verify.yml) also replays the base branch's suite when available before running pull request scripts. It uses [ordinary pull request permissions](https://docs.github.com/en/actions/reference/security/secure-use) and no Salesforce credentials. Review changes to the workflow and grading inputs. Temporary directories do not sandbox executable code. Only run trusted revisions locally.
+
+This is a finite behavioral sample. It cannot estimate agent quality, speed, cost or live Salesforce performance. Add a paired good case and realistic fault when a blind spot surfaces, then regrade both revisions with the same suite. Compare raw totals across runs only when the suite digest matches.
+
 ## Security boundary
 
 This is a local comparison tool. Anyone able to write the input can fabricate passing observations. The generic reducer has no authenticated collector or signing service. The Sales Cloud adapter supplies local observations only. Even a release-labeled pass is local and unauthenticated. Never use it as a protected status check. The planning and verification commands described in ARCHITECTURE.md beyond this subset are proposed interfaces.
